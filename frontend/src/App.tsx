@@ -76,16 +76,10 @@ function App() {
     <>
       <main className="container">
         <header className="brand">
-          <a className="brand-mark" data-wml-openURL="https://v3.wails.io" aria-label="Wails website">
-            <img src="/wails.png" className="brand-logo" alt="Wails logo"/>
-          </a>
-          <a className="brand-badge" data-wml-openURL="https://reactjs.org" aria-label="React">
-            <img src="/react.svg" alt="React logo"/>
-          </a>
         </header>
 
-        <h1 className="title"><span className="title-accent">Wails +</span> <span className="title-name" ref={titleNameRef}><span className="title-name-text">React</span></span></h1>
-        <p className="subtitle">Build beautiful cross-platform apps with Go and React.</p>
+        <h1 className="title"><span className="title-accent">Buoyancy + </span> <span className="title-name" ref={titleNameRef}><span className="title-name-text">React</span></span></h1>
+        <p className="subtitle">Record the fuck out</p>
 
         <div className="greet">
           <div className="input-box">
