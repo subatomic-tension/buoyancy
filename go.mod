@@ -1,4 +1,4 @@
-module changeme
+module buoyancy
 
 go 1.26.0
 
