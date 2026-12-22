@@ -1,5 +1,5 @@
 .task
-bin
+bin/buoyancy.dev.app
 frontend/dist
 frontend/node_modules
 build/linux/appimage/build
