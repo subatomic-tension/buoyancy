@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import {Events, WML} from "@wailsio/runtime";
-import {GreetService} from "../bindings/buoyancy";
+import {GreetService} from "../bindings/buoyancy/backend/app";
 
 // Show the actual Wails version this project was generated against.
 const wailsVersion = "v3.0.0";
@@ -14,9 +14,6 @@ function App() {
   const resultRef = useRef<HTMLSpanElement | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  // Crossfade the framework word in the heading ("Wails + React") to the name
-  // the user entered ("Wails + <name>"): the old word fades out while the new one
-  // fades in over the same spot.
   const swapTitleName = (name: string) => {
     const titleNameElement = titleNameRef.current;
     if (!titleNameElement) {
@@ -26,12 +23,13 @@ function App() {
     if (!current || current.textContent === name) {
       return;
     }
+  
     const incoming = document.createElement('span');
     incoming.className = 'title-name-text is-entering';
     incoming.textContent = name;
     current.classList.add('is-outgoing');
     titleNameElement.appendChild(incoming);
-    // Force a reflow so the transitions run from the starting state.
+
     void incoming.offsetWidth;
     incoming.classList.remove('is-entering');
     current.classList.add('is-leaving');
@@ -62,8 +60,6 @@ function App() {
 
   useEffect(() => {
     Events.On('time', (timeValue: any) => {
-      // On a narrow screen the full RFC1123 stamp is too wide for the footer, so
-      // show just the clock time there (matching the CSS breakpoint).
       const full = timeValue.data;
       const compact = (full.match(/\d{1,2}:\d{2}:\d{2}/) || [full])[0];
       setTime(window.matchMedia('(max-width: 640px)').matches ? compact : full);
