@@ -4,28 +4,41 @@ import (
 	"io/fs"
 	"time"
 
-	"buoyancy/backend/infrastructure/observability"
-
+	"buoyancy/backend/infrastructure/database"
+	"buoyancy/backend/infrastructure/logger"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 func Run(assets fs.FS) {
-	logger, closeLog, err := observability.Init()
+	appLogger, closeLog, err := logger.Init()
+
 	if err != nil {
-		logger = observability.FallbackLogger()
-		observability.LogError(logger, "initialise file logging", err)
+		appLogger = logger.Fallback()
+		logger.Error("initialise file logging", "error", err)
 		closeLog = func() error { return nil }
 	}
-	logger = logger.With("component", "app")
-	eventLogger := logger.With("component", "events")
+	appLogger = appLogger.With("component", "app")
+	eventLogger := appLogger.With("component", "events")
 
 	defer func() {
 		if err := closeLog(); err != nil {
-			observability.LogError(logger, "close log file", err)
+			logger.Error("close log file", "error", err)
 		}
 	}()
 
-	logger.Info("application starting")
+	db, err := database.InitDB()
+
+	if err != nil {
+		return
+	}
+
+	defer func() {
+		if err := db.Close(); err != nil {
+			logger.Error("close database", "error", err)
+		}
+	}()
+
+	appLogger.Info("application starting")
 	application.RegisterEvent[string]("time")
 
 	app := application.New(application.Options{
@@ -69,7 +82,7 @@ func Run(assets fs.FS) {
 	}()
 
 	if err := app.Run(); err != nil {
-		observability.LogError(logger, "application stopped with error", err)
+		logger.Error("application stopped with error", "error", err)
 	}
 	close(stopEvents)
 }

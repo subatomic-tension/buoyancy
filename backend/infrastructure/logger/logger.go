@@ -1,12 +1,10 @@
-package observability
+package logger
 
 import (
-	"context"
 	"io"
 	"log/slog"
 	"os"
 	"path/filepath"
-	"runtime/debug"
 	"strings"
 	"time"
 )
@@ -23,19 +21,19 @@ func Init() (*slog.Logger, func() error, error) {
 		return nil, nil, err
 	}
 
-	logger := newLogger(io.MultiWriter(file, os.Stderr))
+	logger := New(io.MultiWriter(file, os.Stderr))
 	slog.SetDefault(logger)
 	return logger, file.Close, nil
 }
 
-func newLogger(output io.Writer) *slog.Logger {
+func New(output io.Writer) *slog.Logger {
 	return slog.New(slog.NewJSONHandler(output, &slog.HandlerOptions{
 		AddSource: true,
-		Level:     configuredLogLevel(),
+		Level:     Level(),
 	})).With(slog.String("service", "buoyancy"))
 }
 
-func configuredLogLevel() slog.Leveler {
+func Level() slog.Leveler {
 	switch strings.ToLower(strings.TrimSpace(os.Getenv("LOG_LEVEL"))) {
 	case "debug":
 		return slog.LevelDebug
@@ -48,19 +46,24 @@ func configuredLogLevel() slog.Leveler {
 	}
 }
 
-func LogError(logger *slog.Logger, message string, err error) {
-	if err == nil {
-		return
-	}
-
-	logger.LogAttrs(context.Background(), slog.LevelError, message,
-		slog.Any("error", err),
-		slog.String("stack", string(debug.Stack())),
-	)
+func Debug(message string, args ...any) {
+	slog.Default().Debug(message, args...)
 }
 
-func FallbackLogger() *slog.Logger {
-	logger := newLogger(os.Stderr)
+func Info(message string, args ...any) {
+	slog.Default().Info(message, args...)
+}
+
+func Warn(message string, args ...any) {
+	slog.Default().Warn(message, args...)
+}
+
+func Error(message string, args ...any) {
+	slog.Default().Error(message, args...)
+}
+
+func Fallback() *slog.Logger {
+	logger := New(os.Stderr)
 	slog.SetDefault(logger)
 	return logger
 }
