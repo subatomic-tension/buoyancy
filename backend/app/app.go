@@ -2,22 +2,35 @@ package backend
 
 import (
 	"io/fs"
-	"log"
 	"time"
+
+	"buoyancy/backend/infrastructure/observability"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
-// Run starts the Wails application with frontend assets embedded by the root package.
 func Run(assets fs.FS) {
+	logger, closeLog, err := observability.Init()
+	if err != nil {
+		logger = observability.FallbackLogger()
+		observability.LogError(logger, "initialise file logging", err)
+		closeLog = func() error { return nil }
+	}
+	logger = logger.With("component", "app")
+	eventLogger := logger.With("component", "events")
+
+	defer func() {
+		if err := closeLog(); err != nil {
+			observability.LogError(logger, "close log file", err)
+		}
+	}()
+
+	logger.Info("application starting")
 	application.RegisterEvent[string]("time")
 
 	app := application.New(application.Options{
 		Name:        "buoyancy",
-		Description: "A demo of using raw HTML & CSS",
-		Services: []application.Service{
-			application.NewService(&GreetService{}),
-		},
+		Description: "buoyancy desktop app",
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
 		},
@@ -27,7 +40,7 @@ func Run(assets fs.FS) {
 	})
 
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title:  "Window 1",
+		Title:  "Buoyancy",
 		Width:  1000,
 		Height: 618,
 		Mac: application.MacWindow{
@@ -39,14 +52,24 @@ func Run(assets fs.FS) {
 		URL:              "/",
 	})
 
+	stopEvents := make(chan struct{})
 	go func() {
+		ticker := time.NewTicker(time.Second)
+		defer ticker.Stop()
 		for {
-			app.Event.Emit("time", time.Now().Format(time.RFC1123))
-			time.Sleep(time.Second)
+			select {
+			case <-stopEvents:
+				return
+			case <-ticker.C:
+			}
+			if app.Event.Emit("time", time.Now().Format(time.RFC1123)) {
+				eventLogger.Warn("time event cancelled by hook", "event", "time")
+			}
 		}
 	}()
 
 	if err := app.Run(); err != nil {
-		log.Fatal(err)
+		observability.LogError(logger, "application stopped with error", err)
 	}
+	close(stopEvents)
 }
