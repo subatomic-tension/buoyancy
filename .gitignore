@@ -1,5 +1,7 @@
 .task
+/logs/
 bin/buoyancy.dev.app
+bin/buoyancy.exe
 frontend/dist
 frontend/node_modules
 build/linux/appimage/build
