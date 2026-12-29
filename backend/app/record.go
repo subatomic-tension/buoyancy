@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"runtime"
 	"sync"
 	"time"
 )
@@ -22,10 +21,14 @@ func (s *ScreenRecord) Start() error {
 	if s.active {
 		return fmt.Errorf("recording is already in progress")
 	}
+	ffmpegPath, err := GetFFmpegPath()
+	if err != nil {
+		return fmt.Errorf("failed to get ffmpeg binary: %v", err)
+	}
 	format, input := getFFmpegInputArgs()
 	// Define the output file and ffmpeg command
 	outputFile := "screen_record.mp4"
-	s.cmd = exec.Command("ffmpeg",
+	s.cmd = exec.Command(ffmpegPath,
 		"-y", // Overwrite output file if it exists
 		"-f", format,
 		"-i", input, // Input display (adjust for your system)
@@ -39,7 +42,7 @@ func (s *ScreenRecord) Start() error {
 	s.cmd.Stderr = os.Stderr
 
 	// Start the ffmpeg process
-	err := s.cmd.Start()
+	err = s.cmd.Start()
 	if err != nil {
 		return fmt.Errorf("failed to start recording: %w", err)
 	}
@@ -85,23 +88,4 @@ func (s *ScreenRecord) Stop() error {
 
 	s.active = false
 	return nil
-}
-
-func getFFmpegInputArgs() (format string, input string) {
-	os := runtime.GOOS
-
-	switch os {
-	case "darwin": // macOS
-		format = "avfoundation"
-		input = "'1:'" // Default screen input (adjust as needed)
-
-	case "linux": // Linux
-		format = "x11grab"
-		input = ":0.0" // Default display (adjust as needed)
-
-	case "windows": // Windows
-		format = "dshow"
-		input = "screen-capture-recorder"
-	}
-	return format, input
 }
