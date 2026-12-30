@@ -1,7 +1,5 @@
-import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App';
-import ErrorBoundary from './shared/error-boundary/error-boundary';
+import App from '@src/App';
 
 const logError =
   (type: string) => (error: unknown, errorInfo: React.ErrorInfo) => {
@@ -13,10 +11,4 @@ const logError =
 createRoot(document.getElementById('root') as HTMLElement, {
   onCaughtError: logError('Caught'),
   onUncaughtError: logError('Uncaught'),
-}).render(
-  <StrictMode>
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
-  </StrictMode>,
-);
+}).render(<App />);

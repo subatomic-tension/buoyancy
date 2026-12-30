@@ -1,6 +1,7 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
+import withNavigate, { WithNavigateProps } from '@shared/hoc/withNavigate';
 
-interface Props {
+interface Props extends WithNavigateProps {
   children?: ReactNode;
   fallback?: ReactNode;
 }
@@ -19,9 +20,11 @@ class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    // TODO: Implement error logging and navigate to an error page
+    // TODO: Implement error logging
     // Services.logError(error, errorInfo);
     console.error('Uncaught error:', error, errorInfo);
+    // navigate to error page with error code
+    this.props.navigate(`/error`);
   }
 
   render() {
@@ -33,4 +36,4 @@ class ErrorBoundary extends Component<Props, State> {
   }
 }
 
-export default ErrorBoundary;
+export default withNavigate(ErrorBoundary);
