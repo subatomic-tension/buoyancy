@@ -1,0 +1,2 @@
+backend/app/bin/darwin/ffmpeg filter=lfs diff=lfs merge=lfs -text
+backend/app/bin/windows/ffmpeg.exe filter=lfs diff=lfs merge=lfs -text

@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Events, WML } from '@wailsio/runtime';
+import RecordControls from './RecordControls';
 
 const wailsVersion = 'v3.0.0';
 
 function Home() {
   const [time, setTime] = useState<string>('Listening for Time event...');
-
   useEffect(() => {
     Events.On('time', (timeValue: any) => {
       const full = timeValue.data;
@@ -19,11 +19,13 @@ function Home() {
     <>
       <main className="container">
         <header className="brand"></header>
-
         <h1 className="title">
           <span className="title-accent">Buoyancy + </span>React
         </h1>
-        <p className="subtitle">Record the fuck out</p>
+        <p className="subtitle">
+          Stream your sessions and upload straight to wherever you post!
+        </p>
+        <RecordControls />
       </main>
 
       <hr className="footer-divider" />

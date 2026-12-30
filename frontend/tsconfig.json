@@ -16,7 +16,8 @@
     "paths": {
       "@src/*": ["./src/*"],
       "@pages/*": ["./src/pages/*"],
-      "@shared/*": ["./src/shared/*"]
+      "@shared/*": ["./src/shared/*"],
+      "@bindings/*": ["./bindings/*"]
     },
 
     /* Linting */
