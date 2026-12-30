@@ -50,6 +50,9 @@ func Run(assets fs.FS) {
 		Mac: application.MacOptions{
 			ApplicationShouldTerminateAfterLastWindowClosed: true,
 		},
+		Services: []application.Service{
+			application.NewService(&ScreenRecord{}),
+		},
 	})
 
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
