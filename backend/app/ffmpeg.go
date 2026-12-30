@@ -59,8 +59,8 @@ func getFFmpegInputArgs() (format string, input string) {
 		input = ":0.0" // Default display (adjust as needed)
 
 	case "windows": // Windows
-		format = "dshow"
-		input = "screen-capture-recorder"
+		format = "gdigrab"
+		input = "desktop"
 	}
 	return format, input
 }
