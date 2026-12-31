@@ -4,10 +4,12 @@
   "version": "0.0.1",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build:dev": "tsc && vite build --minify false --mode development",
-    "build": "tsc && vite build --mode production",
-    "preview": "npm run build && vite preview",
+    "start": "vite",
+    "build": "tsc -b && vite build",
+    "build:preview": "npm run build && vite preview",
+    "dev": "npm start",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
     "format": "prettier --write ."
   },
   "dependencies": {
@@ -18,12 +20,14 @@
   },
   "devDependencies": {
     "@rolldown/plugin-babel": "^0.3.2",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "babel-plugin-react-compiler": "^1.0.0",
+    "oxlint": "^1.100.0",
     "prettier": "^3.10.3",
-    "typescript": "^7.1.2",
+    "typescript": "~7.1.2",
     "vite": "^8.4.6"
   },
   "engines": {

@@ -1,5 +1,5 @@
-import { ComponentType, createElement } from 'react';
-import { NavigateFunction, useNavigate } from 'react-router';
+import { createElement, type ComponentType } from 'react';
+import { useNavigate, type NavigateFunction } from 'react-router';
 
 export interface WithNavigateProps {
   navigate: NavigateFunction;
