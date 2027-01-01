@@ -15,7 +15,7 @@
 
 ARG GO_IMAGE=golang:alpine
 ARG RUNTIME_IMAGE=gcr.io/distroless/static-debian12
-ARG CGO_ENABLED=0
+ARG CGO_ENABLED=1
 
 # Build stage
 FROM ${GO_IMAGE} AS builder
