@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"runtime"
 )
 
 // Embed the ffmpeg binaries
@@ -14,9 +13,7 @@ import (
 var ffmpegBinaries embed.FS
 
 // GetFFmpegPath extracts the appropriate ffmpeg binary for the current platform
-func GetFFmpegPath() (string, error) {
-	platform := runtime.GOOS
-
+func GetFFmpegPath(platform string) (string, error) {
 	var binaryPath string
 	switch platform {
 	case "darwin":
@@ -46,10 +43,9 @@ func GetFFmpegPath() (string, error) {
 	return ffmpegPath, nil
 }
 
-func getFFmpegInputArgs() (format string, input string) {
-	os := runtime.GOOS
+func getFFmpegInputArgs(platform string) (format string, input string) {
 
-	switch os {
+	switch platform {
 	case "darwin": // macOS
 		format = "avfoundation"
 		input = "1:" // Default screen input (adjust as needed)

@@ -4,14 +4,46 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"runtime"
 	"sync"
 	"time"
 )
 
+type recordingProcess interface {
+	Start() error
+	Signal(os.Signal) error
+	Wait() error
+}
+
+type execRecordingProcess struct {
+	cmd *exec.Cmd
+}
+
+func newExecRecordingProcess(name string, args ...string) recordingProcess {
+	cmd := exec.Command(name, args...)
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	return &execRecordingProcess{cmd: cmd}
+}
+
+func (p *execRecordingProcess) Start() error {
+	return p.cmd.Start()
+}
+
+func (p *execRecordingProcess) Signal(signal os.Signal) error {
+	return p.cmd.Process.Signal(signal)
+}
+
+func (p *execRecordingProcess) Wait() error {
+	_, err := p.cmd.Process.Wait()
+	return err
+}
+
 type ScreenRecord struct {
-	cmd    *exec.Cmd  // To store the ffmpeg command process
-	mu     sync.Mutex // To ensure thread-safe access to the cmd
-	active bool       // To track if recording is active
+	cmd            recordingProcess
+	commandFactory func(string, ...string) recordingProcess
+	mu             sync.Mutex
+	active         bool
 }
 
 func (s *ScreenRecord) Start() error {
@@ -21,14 +53,19 @@ func (s *ScreenRecord) Start() error {
 	if s.active {
 		return fmt.Errorf("recording is already in progress")
 	}
-	ffmpegPath, err := GetFFmpegPath()
+	platform := runtime.GOOS
+	ffmpegPath, err := GetFFmpegPath(platform)
 	if err != nil {
 		return fmt.Errorf("failed to get ffmpeg binary: %v", err)
 	}
-	format, input := getFFmpegInputArgs()
+	format, input := getFFmpegInputArgs(platform)
 	// Define the output file and ffmpeg command
 	outputFile := "screen_record.mp4"
-	s.cmd = exec.Command(ffmpegPath,
+	commandFactory := s.commandFactory
+	if commandFactory == nil {
+		commandFactory = newExecRecordingProcess
+	}
+	s.cmd = commandFactory(ffmpegPath,
 		"-y", // Overwrite output file if it exists
 		"-f", format,
 		"-i", input, // Input display (adjust for your system)
@@ -36,10 +73,6 @@ func (s *ScreenRecord) Start() error {
 		"-s", "1920x1080", // Resolution (adjust as needed)
 		outputFile,
 	)
-
-	// Redirect ffmpeg output to avoid cluttering the console
-	s.cmd.Stdout = os.Stdout
-	s.cmd.Stderr = os.Stderr
 
 	// Start the ffmpeg process
 	err = s.cmd.Start()
@@ -60,7 +93,7 @@ func (s *ScreenRecord) Stop() error {
 	}
 
 	// Send an interrupt signal (SIGINT) to the ffmpeg process
-	err := s.cmd.Process.Signal(os.Interrupt)
+	err := s.cmd.Signal(os.Interrupt)
 	if err != nil {
 		return fmt.Errorf("failed to send interrupt signal: %v", err)
 	}
@@ -68,8 +101,7 @@ func (s *ScreenRecord) Stop() error {
 	// Create a channel to wait for the process to exit
 	done := make(chan error, 1)
 	go func() {
-		_, err := s.cmd.Process.Wait()
-		done <- err
+		done <- s.cmd.Wait()
 	}()
 
 	// Set a timeout for the process to exit
@@ -79,7 +111,7 @@ func (s *ScreenRecord) Stop() error {
 			return fmt.Errorf("failed to wait for process to exit: %v", err)
 		}
 	case <-time.After(30 * time.Second): // Timeout after 30 seconds
-		err := s.cmd.Process.Signal(os.Interrupt)
+		err := s.cmd.Signal(os.Interrupt)
 		if err != nil {
 			return fmt.Errorf("failed to kill process after timeout: %v", err)
 		}
