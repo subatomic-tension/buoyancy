@@ -3,7 +3,7 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import babel from '@rolldown/plugin-babel';
 import wails from '@wailsio/runtime/plugins/vite';
 
-// https://vitejs.dev/config/
+// https://vite.dev/config/
 export default defineConfig({
   server: {
     host: '127.0.0.1',
@@ -15,9 +15,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
-    babel({
-      presets: [reactCompilerPreset()],
-    }),
+    babel({ presets: [reactCompilerPreset()] }),
     wails('./bindings'),
   ],
 });

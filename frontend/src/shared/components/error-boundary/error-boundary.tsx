@@ -1,5 +1,5 @@
-import { Component, ErrorInfo, ReactNode } from 'react';
-import withNavigate, { WithNavigateProps } from '@shared/hoc/withNavigate';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
+import withNavigate, { type WithNavigateProps } from '@shared/hoc/withNavigate';
 
 interface Props extends WithNavigateProps {
   children?: ReactNode;
@@ -36,4 +36,6 @@ class ErrorBoundary extends Component<Props, State> {
   }
 }
 
-export default withNavigate(ErrorBoundary);
+const ErrorBoundaryWithNavigate = withNavigate(ErrorBoundary);
+
+export default ErrorBoundaryWithNavigate;
